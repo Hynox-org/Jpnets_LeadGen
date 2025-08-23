@@ -1,26 +1,29 @@
-"use client"
+"use client";
 
-import type React from "react"
+import type React from "react";
 
-import { useState } from "react"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { useToast } from "@/hooks/use-toast"
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useToast } from "@/hooks/use-toast";
+import { supabase } from "@/lib/supabase";
+
+type LeadStatus = "Approved" | "Rejected" | "Pending";
 
 export function EnquiryForm() {
   const [formData, setFormData] = useState({
     name: "",
-    city: "",
-    phone: "",
+    contact: "", // Changed from phone
+    address: "", // Changed from city
     comment: "",
-  })
-  const [isSubmitting, setIsSubmitting] = useState(false)
-  const { toast } = useToast()
+  });
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const { toast } = useToast();
 
   const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
 
     // Client-side validation
     if (!formData.name.trim()) {
@@ -28,26 +31,31 @@ export function EnquiryForm() {
         title: "Error",
         description: "Name is required",
         variant: "destructive",
-      })
-      return
+      });
+      return;
     }
 
-    if (!formData.city.trim()) {
+    if (!formData.address.trim()) {
+      // Changed from city
       toast({
         title: "Error",
-        description: "City is required",
+        description: "Address is required", // Changed from City
         variant: "destructive",
-      })
-      return
+      });
+      return;
     }
 
-    if (!formData.phone.trim() || !/^\d{10}$/.test(formData.phone.replace(/\D/g, ""))) {
+    if (
+      !formData.contact.trim() ||
+      !/^\d{10}$/.test(formData.contact.replace(/\D/g, ""))
+    ) {
+      // Changed from phone
       toast({
         title: "Error",
         description: "Please enter a valid 10-digit phone number",
         variant: "destructive",
-      })
-      return
+      });
+      return;
     }
 
     if (!formData.comment.trim()) {
@@ -55,32 +63,58 @@ export function EnquiryForm() {
         title: "Error",
         description: "Comment is required",
         variant: "destructive",
-      })
-      return
+      });
+      return;
     }
 
-    setIsSubmitting(true)
+    setIsSubmitting(true);
 
-    // Simulate form submission
-    setTimeout(() => {
+    try {
+      const { error } = await supabase.from("leads").insert([
+        {
+          user_id: null, // Assuming anonymous submissions
+          name: formData.name,
+          contact: formData.contact,
+          address: formData.address,
+          comment: formData.comment,
+          status: "Pending" as LeadStatus,
+        },
+      ]);
+
+      if (error) {
+        throw error;
+      }
+
       toast({
         title: "Success!",
-        description: "Thanks! We'll contact you soon.",
-      })
-      setFormData({ name: "", city: "", phone: "", comment: "" })
-      setIsSubmitting(false)
-    }, 1000)
-  }
+        description: "Thanks! Your enquiry has been submitted.",
+      });
+      setFormData({ name: "", contact: "", address: "", comment: "" }); // Reset form
+    } catch (error: any) {
+      console.error("Supabase submission error:", error);
+      toast({
+        title: "Error",
+        description: `Failed to submit enquiry: ${
+          error.message || "Unknown error"
+        }`,
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData((prev) => ({
       ...prev,
       [e.target.name]: e.target.value,
-    }))
-  }
+    }));
+  };
 
   return (
-    <Card className="w-full max-w-2xl bg-card border-2 border-border shadow-2xl animate-slide-in-up animate-delay-300 hover:shadow-3xl transition-all duration-300 mx-2 sm:mx-4 lg:mx-0">
+    <Card className="w-full max-w-2xl bg-card border-2 border-border shadow-2xl animate-slide-in-up animate-delay-300 hover:shadow-3xl transition-all duration-300">
       <CardHeader className="text-center pb-3 sm:pb-4 md:pb-6 px-3 sm:px-4 md:px-8">
         <CardTitle className="text-lg sm:text-xl md:text-2xl font-bold text-foreground mb-1 sm:mb-2">
           Get In Touch
@@ -90,10 +124,15 @@ export function EnquiryForm() {
         </p>
       </CardHeader>
       <CardContent className="p-3 sm:p-4 md:p-6 lg:p-8">
-        <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-4 md:space-y-6">
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-3 sm:space-y-4 md:space-y-6"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 md:gap-6">
             <div className="space-y-1 sm:space-y-2">
-              <label className="text-xs sm:text-sm font-medium text-foreground">Full Name *</label>
+              <label className="text-xs sm:text-sm font-medium text-foreground">
+                Full Name *
+              </label>
               <Input
                 type="text"
                 name="name"
@@ -108,20 +147,23 @@ export function EnquiryForm() {
                   } as React.CSSProperties
                 }
                 onFocus={(e) => {
-                  e.target.style.borderColor = "var(--hx-blue)"
+                  e.target.style.borderColor = "var(--hx-blue)";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = ""
+                  e.target.style.borderColor = "";
                 }}
               />
             </div>
             <div className="space-y-1 sm:space-y-2">
-              <label className="text-xs sm:text-sm font-medium text-foreground">City *</label>
+              <label className="text-xs sm:text-sm font-medium text-foreground">
+                Address *
+              </label>{" "}
+              {/* Changed from City */}
               <Input
                 type="text"
-                name="city"
-                placeholder="Enter your city"
-                value={formData.city}
+                name="address" // Changed from city
+                placeholder="Enter your address" // Changed from city
+                value={formData.address}
                 onChange={handleChange}
                 required
                 className="bg-input border-2 border-border focus:ring-2 focus:border-opacity-50 transition-all duration-200 h-9 sm:h-10 md:h-12 text-xs sm:text-sm md:text-base px-2 sm:px-3"
@@ -131,21 +173,23 @@ export function EnquiryForm() {
                   } as React.CSSProperties
                 }
                 onFocus={(e) => {
-                  e.target.style.borderColor = "var(--hx-red)"
+                  e.target.style.borderColor = "var(--hx-red)";
                 }}
                 onBlur={(e) => {
-                  e.target.style.borderColor = ""
+                  e.target.style.borderColor = "";
                 }}
               />
             </div>
           </div>
           <div className="space-y-1 sm:space-y-2">
-            <label className="text-xs sm:text-sm font-medium text-foreground">Phone Number *</label>
+            <label className="text-xs sm:text-sm font-medium text-foreground">
+              Phone Number *
+            </label>
             <Input
               type="tel"
-              name="phone"
+              name="contact" // Changed from phone
               placeholder="Enter your 10-digit phone number"
-              value={formData.phone}
+              value={formData.contact}
               onChange={handleChange}
               required
               className="bg-input border-2 border-border focus:ring-2 focus:border-opacity-50 transition-all duration-200 h-9 sm:h-10 md:h-12 text-xs sm:text-sm md:text-base px-2 sm:px-3"
@@ -155,15 +199,17 @@ export function EnquiryForm() {
                 } as React.CSSProperties
               }
               onFocus={(e) => {
-                e.target.style.borderColor = "var(--hx-green)"
+                e.target.style.borderColor = "var(--hx-green)";
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = ""
+                e.target.style.borderColor = "";
               }}
             />
           </div>
           <div className="space-y-1 sm:space-y-2">
-            <label className="text-xs sm:text-sm font-medium text-foreground">Message *</label>
+            <label className="text-xs sm:text-sm font-medium text-foreground">
+              Message *
+            </label>
             <Textarea
               name="comment"
               placeholder="Tell us about your requirements or questions..."
@@ -178,10 +224,10 @@ export function EnquiryForm() {
                 } as React.CSSProperties
               }
               onFocus={(e) => {
-                e.target.style.borderColor = "var(--hx-yellow)"
+                e.target.style.borderColor = "var(--hx-yellow)";
               }}
               onBlur={(e) => {
-                e.target.style.borderColor = ""
+                e.target.style.borderColor = "";
               }}
             />
           </div>
@@ -189,15 +235,6 @@ export function EnquiryForm() {
             type="submit"
             disabled={isSubmitting}
             className="w-full bg-accent hover:bg-accent/90 text-accent-foreground font-semibold py-2 sm:py-3 md:py-4 px-3 sm:px-4 md:px-6 rounded-lg transition-all duration-200 hover:scale-[1.02] disabled:opacity-50 disabled:cursor-not-allowed text-xs sm:text-sm md:text-lg h-10 sm:h-12 md:h-14 relative overflow-hidden"
-            style={
-              {
-                background: isSubmitting
-                  ? undefined
-                  : "linear-gradient(45deg, var(--hx-blue), var(--hx-red), var(--hx-green), var(--hx-yellow))",
-                backgroundSize: "400% 400%",
-                animation: isSubmitting ? undefined : "gradient-shift 3s ease infinite",
-              } as React.CSSProperties
-            }
           >
             {isSubmitting ? (
               <div className="flex items-center justify-center space-x-1 sm:space-x-2">
@@ -211,5 +248,5 @@ export function EnquiryForm() {
         </form>
       </CardContent>
     </Card>
-  )
+  );
 }

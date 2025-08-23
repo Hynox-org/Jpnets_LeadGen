@@ -32,42 +32,30 @@ export default function HomePage() {
       </div>
 
       <div className="w-full max-w-md sm:max-w-lg md:max-w-xl lg:max-w-2xl relative z-10">
-        <div
-          className={`text-center mb-8 sm:mb-12 transition-all duration-1000 ${isVisible ? "animate-slide-in-up" : "opacity-0"}`}
-        >
-          <div className="relative inline-block mb-4">
-            <span className="animate-color-cycle font-black text-4xl sm:text-5xl md:text-6xl lg:text-7xl">HX</span>
-            <div className="absolute -bottom-1 sm:-bottom-2 left-0 flex justify-center w-full space-x-1 sm:space-x-2">
-              <div
-                className="w-2 h-2 sm:w-3 sm:h-3 rounded-full animate-bounce-in"
-                style={{ backgroundColor: "var(--hx-blue)" }}
-              ></div>
-              <div
-                className="w-2 h-2 sm:w-3 sm:h-3 rounded-full animate-bounce-in animate-delay-100"
-                style={{ backgroundColor: "var(--hx-red)" }}
-              ></div>
-              <div
-                className="w-2 h-2 sm:w-3 sm:h-3 rounded-full animate-bounce-in animate-delay-200"
-                style={{ backgroundColor: "var(--hx-green)" }}
-              ></div>
-              <div
-                className="w-2 h-2 sm:w-3 sm:h-3 rounded-full animate-bounce-in animate-delay-300"
-                style={{ backgroundColor: "var(--hx-yellow)" }}
-              ></div>
-            </div>
+        {/* Logos within the main content flow */}
+        <div className="flex justify-between items-center w-full mb-8">
+          {/* Top-left logo */}
+          <div className="flex flex-col items-center">
+            <img
+              src="/images/hynox_logo.jpg"
+              alt="Hynox Logo"
+              className="h-10 w-auto sm:h-12"
+            />
+            <div className="font-bold text-black mt-1 text-base sm:text-xl">HYNOX</div>
           </div>
-          <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gray-800 mb-2">Get in Touch</h1>
-          <p className="text-sm sm:text-base text-gray-600 animate-fade-in animate-delay-200">
-            Fill out the form below and we'll get back to you soon
-          </p>
+          {/* Top-right logo */}
+          <img
+            src="https://curiqqrlajzvidcbcluj.supabase.co/storage/v1/object/public/file-storage/logo/JP-Aluminium-Kitchen-Cupboard-Interior-Works.jpg"
+            alt="JP Aluminium Logo"
+            className="h-18 w-auto sm:h-26"
+          />
         </div>
-
         <div className="animate-fade-in animate-delay-400">
           <EnquiryForm />
         </div>
 
         <div className="text-center mt-8 sm:mt-12 animate-fade-in animate-delay-600">
-          <p className="text-xs sm:text-sm text-gray-500">
+          <p className="text-sm sm:text-sm text-gray-500">
             Powered by <span className="font-semibold text-gray-700 animate-color-cycle">HYNOX</span>
           </p>
         </div>
