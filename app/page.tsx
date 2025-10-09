@@ -45,7 +45,7 @@ export default function HomePage() {
           </div>
           {/* Top-right logo */}
           <img
-            src="https://curiqqrlajzvidcbcluj.supabase.co/storage/v1/object/public/file-storage/logo/JP-Aluminium-Kitchen-Cupboard-Interior-Works.jpg"
+            src="/images/jpnets_logo.jpg"
             alt="JP Aluminium Logo"
             className="h-18 w-auto sm:h-26"
           />
